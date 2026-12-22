@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2a37">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rentas y Ops">
+<title>Control de Rentas y Operaciones</title>
+<style>
+:root{--ink:#1f2a37;--mut:#6b7280;--line:#e2e0db;--bg:#f5f4f1;--card:#fff;--acc:#334e68;--ok:#2f7d4f;--warn:#a16207;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+header h1{font-size:16px;margin:0;padding:10px 14px 4px}
+nav{display:flex;overflow-x:auto;gap:4px;padding:4px 8px 8px}
+nav button{background:none;border:0;color:#cbd5e1;padding:7px 11px;border-radius:8px;white-space:nowrap;font:inherit;cursor:pointer}
+nav button.on{background:#fff;color:var(--ink);font-weight:600}
+main{padding:12px;max-width:1100px;margin:auto}
+h2{font-size:19px;margin:6px 0 10px}h3{font-size:16px;margin:18px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.grow{flex:1;min-width:140px}
+input,select,textarea{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input[type=color]{height:42px;padding:3px}input[type=checkbox]{width:auto}
+.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.d{color:var(--bad);border-color:#f1c5c0}
+.btn.s{padding:5px 10px;font-size:13px}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#cbd5e1);border-radius:10px;padding:12px}
+.card b.t{font-size:15px}
+.card .m{color:var(--mut);font-size:13px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;background:#eceae5;margin:2px 3px 0 0}
+.tag.own{background:var(--c);color:#fff;text-shadow:0 0 2px #0008}
+.tag.bad{background:#fde8e6;color:var(--bad)}.tag.warn{background:#fef3c7;color:var(--warn)}.tag.ok{background:#dcefe3;color:var(--ok)}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi span{color:var(--mut);font-size:12px}.kpi strong{display:block;font-size:19px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+.num{text-align:right}
+.modal{position:fixed;inset:0;background:#0f172a99;display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal>div{background:var(--bg);width:100%;max-width:760px;max-height:94vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px}
+@media(min-width:700px){.modal{align-items:center}.modal>div{border-radius:14px}}
+.form{display:grid;gap:9px;grid-template-columns:1fr}
+@media(min-width:620px){.form{grid-template-columns:1fr 1fr}}
+.form label{font-size:12px;color:var(--mut);display:block}
+.form .full{grid-column:1/-1}
+.form .sec{grid-column:1/-1;font-weight:700;border-bottom:1px solid var(--line);padding-top:8px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs figure{margin:0;position:relative}.thumbs img{height:72px;border-radius:6px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:0;right:0;border:0;background:#b42318;color:#fff;border-radius:6px;cursor:pointer}
+.checks{display:flex;flex-wrap:wrap;gap:10px}.checks label{color:var(--ink);font-size:13px}
+canvas.sig{width:100%;height:190px;border:2px dashed #94a3b8;border-radius:10px;background:#fff;touch-action:none}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.legend button{border:2px solid var(--c);background:var(--c);color:#fff;border-radius:20px;padding:4px 12px;cursor:pointer;font:inherit;text-shadow:0 0 2px #0008}
+.legend button.off{background:#fff;color:var(--ink);text-shadow:none;opacity:.6}
+.cal{position:relative;min-width:max-content}
+.cr{display:flex;border-bottom:1px solid var(--line)}
+.cn{width:112px;flex:none;position:sticky;left:0;background:#fff;z-index:3;padding:4px 7px;font-size:12px;border-right:1px solid var(--line);border-left:5px solid var(--c,#fff);overflow:hidden}
+.ct{position:relative;flex:none;background-image:repeating-linear-gradient(90deg,transparent 0 37px,#e2e0db 37px 38px)}
+.cd{width:38px;flex:none;text-align:center;font-size:11px;padding:4px 0;color:var(--mut)}
+.cd.today{background:#1f2a37;color:#fff;border-radius:6px}
+.ev{position:absolute;height:36px;border:0;border-radius:6px;color:#fff;font-size:11px;line-height:1.2;text-align:left;padding:3px 6px;overflow:hidden;white-space:nowrap;text-shadow:0 0 3px #000a;cursor:pointer}
+.ev.cot{opacity:.55;outline:2px dashed #0006;outline-offset:-3px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:20px;z-index:90;display:none;max-width:90vw}
+dl{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:4px 10px;background:#fff;padding:12px;border-radius:10px;border:1px solid var(--line)}
+dt{color:var(--mut);font-size:13px}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+/* Documentos imprimibles: tamaño carta */
+#print{display:none}
+#print.show{display:block;position:fixed;inset:0;background:#64748b;z-index:60;overflow:auto;padding:0 0 30px}
+.ptool{position:sticky;top:0;left:0;background:var(--ink);padding:8px;display:flex;gap:8px;justify-content:center;z-index:2}
+.sheet{width:816px;height:1054px;background:#fff;color:#111;margin:14px auto;position:relative;overflow:hidden;font:12px/1.45 Georgia,"Times New Roman",serif}
+.body{position:absolute;left:64px;right:64px;top:54px;height:872px;overflow:hidden}
+.body h1{font-size:17px;text-align:center;margin:0 0 10px}.body h4{font-size:13px;margin:10px 0 4px}
+.body p{margin:0 0 7px;text-align:justify;white-space:pre-wrap}
+.body table{font:11.5px/1.35 system-ui,sans-serif;margin-bottom:8px}.body td,.body th{white-space:normal;padding:3px 6px;border:1px solid #bbb}
+.body img.anx{max-width:100%;max-height:330px;display:block;margin:4px auto 10px;border:1px solid #bbb}
+.signs{display:flex;gap:40px;margin-top:26px}.signs div{flex:1;text-align:center;border-top:1px solid #111;padding-top:4px;position:relative}
+.signs img{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);height:54px;max-width:100%}
+.signs{padding-top:50px}
+.pfoot{position:absolute;left:64px;bottom:40px;font:11px system-ui,sans-serif;color:#555}
+.psign{position:absolute;right:44px;bottom:28px;width:230px;text-align:center;font:10px system-ui,sans-serif}
+.psign .i{height:56px;border-bottom:1px solid #111;display:flex;align-items:flex-end;justify-content:center}
+.psign img{max-height:54px;max-width:100%}
+@page{size:letter;margin:0}
+@media print{
+ body{background:#fff}body>*:not(#print){display:none!important}
+ #print{display:block!important;position:static!important;padding:0!important;background:#fff!important;overflow:visible!important}
+ .ptool{display:none}
+ .sheet{margin:0;zoom:1!important;break-after:page}
+ .sheet:last-child{break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><h1>Control de Rentas y Operaciones</h1><nav id="nav"></nav></header>
+<main id="main"></main>
+<div id="modals"></div>
+<div id="print"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ================= UTILIDADES ================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Number(v)||0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#94a3b8';
+const money=(v,m='MXN')=>new Intl.NumberFormat('es-MX',{style:'currency',currency:m}).format(num(v));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const fdate=s=>s?s.split('-').reverse().join('/'):'—';
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const hash=s=>{let a=0x811c9dc5,b=0x1000193;for(const c of String(s)){a=Math.imul(a^c.charCodeAt(0),16777619);b=Math.imul(b^c.charCodeAt(0),2246822519)}return (a>>>0).toString(16)+(b>>>0).toString(16)};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+
+/* ================= DATOS ================= */
+const KEY='cro_v1';
+const COLS=['duenos','vehiculos','reservas','inmuebles','agencias','gastos','pagos','plantillas'];
+const DEF_CFG={empresa:'Mi Agencia Cancún',razon:'',rfc:'',domicilio:'Cancún, Quintana Roo',telefono:'',representante:'',firmaEmpresa:'',pin:'',tc:{MXN:1,USD:17,EUR:20,CRC:0.035},comisionTerminal:3.6};
+let db;
+function loadDB(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  return normalize(d);
+}
+function normalize(d){
+  const fresh=!d; d=d||{};
+  COLS.forEach(c=>d[c]=Array.isArray(d[c])?d[c]:[]);
+  d.cfg={...DEF_CFG,...d.cfg,tc:{...DEF_CFG.tc,...(d.cfg||{}).tc}};
+  if(fresh){
+    d.duenos.push({id:'empresa',nombre:'Propios / Empresa',color:'#2563eb',esquema:'propio'});
+    d.plantillas.push({id:'gen',nombre:'Genérico (EJEMPLO – sustituir)',modelo:'',titulo:'CONTRATO DE ARRENDAMIENTO DE VEHÍCULO',texto:DEMO_CONTRACT});
+  }
+  return d;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}
+  catch(e){alert('No se pudo guardar: almacenamiento lleno. Exporta un respaldo.');return false}
+  Cloud.schedule();return true;
+}
+const get=(c,id)=>db[c].find(x=>x.id===id);
+function upsert(c,rec){const i=db[c].findIndex(x=>x.id===rec.id);rec.upd=Date.now();i<0?db[c].push(rec):db[c][i]=rec;return save()}
+
+/* Fotos y firmas en IndexedDB (localStorage solo admite ~5 MB) */
+const Files={mem:{},idb:null,
+  init(){return new Promise(res=>{try{const r=indexedDB.open('cro_files',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('f');
+    r.onsuccess=()=>{this.idb=r.result;const t=this.idb.transaction('f').objectStore('f').openCursor();
+      t.onsuccess=()=>{const c=t.result;if(c){this.mem[c.key]=c.value;c.continue()}else res()};t.onerror=()=>res()};
+    r.onerror=()=>res()}catch(e){res()}})},
+  put(data,id=uid()){this.mem[id]=data;try{this.idb.transaction('f','readwrite').objectStore('f').put(data,id)}catch(e){toast('Aviso: la imagen no quedó guardada de forma permanente')}return id},
+  get(id){return this.mem[id]||''}
+};
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.72))};
+  img.onerror=rej;img.src=url})}
+
+/* ================= FIREBASE (opcional) =================
+   Se activa en Ajustes pegando la configuración del proyecto. Usa Auth (correo/contraseña) + Firestore. */
+const Cloud={fs:null,api:null,timer:null,status:'Sin conectar',
+  async connect(conf,email,pass){
+    const v='https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A,B,C]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-firestore.js')]);
+    const app=A.getApps().length?A.getApp():A.initializeApp(conf);
+    const cred=await B.signInWithEmailAndPassword(B.getAuth(app),email,pass);
+    this.fs=C.getFirestore(app);this.api=C;this.root=['empresas',cred.user.uid];this.status='Conectado: '+email;
+  },
+  doc(col,id){return this.api.doc(this.fs,...this.root,col,id)},
+  sent:{},
+  schedule(){if(!this.fs)return;clearTimeout(this.timer);this.timer=setTimeout(()=>this.push().catch(e=>toast('Nube: '+e.message)),1500)},
+  async push(){
+    const {setDoc,deleteDoc,getDocs,collection}=this.api;
+    for(const c of COLS){
+      const ids=new Set(db[c].map(r=>r.id));
+      for(const r of db[c]){const s=JSON.stringify(r);if(this.sent[c+r.id]!==s){await setDoc(this.doc(c,r.id),JSON.parse(s));this.sent[c+r.id]=s}}
+      for(const d of (await getDocs(collection(this.fs,...this.root,c))).docs)if(!ids.has(d.id))await deleteDoc(d.ref);
+    }
+    await setDoc(this.doc('config','cfg'),{...db.cfg,pin:''});
+    for(const [id,data] of Object.entries(Files.mem))if(!this.sent['f'+id]){await setDoc(this.doc('archivos',id),{data});this.sent['f'+id]=1}
+    toast('Sincronizado con la nube');
+  },
+  async pull(){
+    const {getDocs,getDoc,collection}=this.api,nd={};
+    for(const c of COLS)nd[c]=(await getDocs(collection(this.fs,...this.root,c))).docs.map(d=>d.data());
+    const cf=await getDoc(this.doc('config','cfg'));
+    if(!cf.exists())throw Error('La nube está vacía; primero usa "Subir".');
+    nd.cfg={...cf.data(),pin:db.cfg.pin};
+    (await getDocs(collection(this.fs,...this.root,'archivos'))).docs.forEach(d=>Files.put(d.data().data,d.id));
+    db=normalize(nd);localStorage.setItem(KEY,JSON.stringify(db));
+  }
+};
+
+/* ================= CATÁLOGOS ================= */
+const LINEAS={auto:'Renta de vehículo',transporte:'Transporte',tour:'Tour',hotel:'Hotelería / Airbnb'};
+const ESTATUS=['Cotizado','Confirmado','En Curso','Finalizado','Cancelado'];
+const METODOS=['Efectivo MXN','Efectivo USD','Transferencia','Terminal / Link'];
+const MONEDAS=['MXN','USD','EUR','CRC'];
+const DANOS=['Sin daños visibles','Rayones','Golpes / abolladuras','Parabrisas','Llantas / rines','Interiores','Espejos','Faros / calaveras','Llanta de refacción y gato','Documentos en guantera','Gasolina 1/4','Gasolina 1/2','Gasolina 3/4','Gasolina llena'];
+const opt=(col,label)=>()=>db[col].map(x=>[x.id,label(x)]);
+const vehName=v=>v?`${v.alias} · ${v.modelo||''} ${v.anio||''}`:'';
+
+/* Cada campo: [clave, etiqueta, tipo, opciones|null, extra] */
+const F=(k,l,t='text',o=null,x={})=>({k,l,t,o,...x});
+const S=l=>({t:'sec',l});
+const CLIENTE=[S('Cliente'),F('cliente','Nombre completo','text',null,{req:1}),F('tel','Teléfono (WhatsApp)','tel'),F('nacionalidad','Nacionalidad'),F('correo','Correo','email'),F('dircliente','Dirección','text'),F('ident','INE / Pasaporte'),F('licencia','Licencia de conducir'),F('licVence','Vigencia de licencia','date')];
+const PAGO=[S('Venta y pagos'),F('origen','Origen de la venta','select',['Cliente directo','Referido','Agencia Aliada']),F('agenciaId','Agencia aliada','select',opt('agencias',a=>a.nombre),{blank:1}),F('referido','Referido por'),F('agEsquema','Esquema agencia','select',['Comisión','Tarifa neta']),F('agPct','% comisión agencia','number'),
+  F('moneda','Moneda','select',MONEDAS),F('tc','Tipo de cambio (MXN por 1)','number'),F('total','Total (en la moneda elegida)','number',null,{req:1}),F('anticipo','Anticipo recibido','number'),F('metodo','Método del anticipo','select',METODOS),F('estatus','Estatus','select',ESTATUS),F('notas','Notas','textarea')];
+const VEH=(req)=>F('vehiculoId','Vehículo','select',opt('vehiculos',vehName),{blank:1,req});
+const RES={
+  auto:[S('Renta'),VEH(1),F('inicio','Entrega (fecha)','date',null,{req:1}),F('horaIni','Hora de entrega','time'),F('fin','Devolución (fecha)','date',null,{req:1}),F('horaFin','Hora de devolución','time'),F('lugarEntrega','Lugar de entrega'),F('lugarDev','Lugar de devolución'),F('deposito','Depósito en garantía (MXN)','number'),
+    S('Anexo del contrato'),F('fotoINE','Fotos INE / Pasaporte','files'),F('fotoLic','Fotos de licencia','files'),F('checklist','Checklist de entrega y daños','checks',DANOS),F('obsDanos','Observaciones de daños','textarea'),F('fotosDanos','Fotos del vehículo','files')],
+  transporte:[S('Traslado'),F('servicio','Tipo de servicio','select',['Sencillo','Redondo','Disposición por horas']),F('inicio','Fecha','date',null,{req:1}),F('fin','Fecha de regreso (si aplica)','date'),F('horaIni','Hora de pick-up','time'),F('lugarEntrega','Origen'),F('lugarDev','Destino'),F('aerolinea','Aerolínea'),F('vuelo','Número de vuelo'),F('pax','Pasajeros','number'),F('maletas','Maletas','number'),VEH(0),F('chofer','Chofer'),F('pagoChofer','Pago al chofer (MXN)','number'),F('viaticos','Viáticos (MXN)','number'),F('pagoDueno','Pago al dueño del vehículo (MXN)','number')],
+  tour:[S('Tour'),F('tour','Nombre del tour','text',null,{req:1}),F('proveedor','Operador / proveedor'),F('inicio','Fecha','date',null,{req:1}),F('horaIni','Horario','time'),F('pickup','Pick-up'),F('adultos','Adultos','number'),F('menores','Menores','number'),F('costo','Costo neto proveedor (en la moneda de venta)','number'),F('codigo','Código de confirmación')],
+  hotel:[S('Hospedaje'),F('inmuebleId','Inmueble administrado','select',opt('inmuebles',i=>i.nombre),{blank:1}),F('propiedad','Propiedad / hotel (si no es administrado)'),F('inicio','Check-in','date',null,{req:1}),F('fin','Check-out','date',null,{req:1}),F('codigos','Códigos de acceso'),F('limpieza','Estatus de limpieza','select',['Pendiente','En proceso','Limpio']),F('costoLimpieza','Limpieza (MXN)','number'),F('proveedor','Proveedor (hotel externo)'),F('costo','Costo neto proveedor (en la moneda de venta)','number'),F('codigo','Código de confirmación')]
+};
+const SCHEMA={
+  duenos:{t:'Dueño',f:[F('nombre','Nombre','text',null,{req:1}),F('tel','Teléfono','tel'),F('color','Color único','color'),F('esquema','Esquema de acuerdo','select',[['propio','Propio de la empresa'],['porcentaje','Porcentaje'],['fija','Tarifa fija diaria']]),F('pct','% para el dueño (ej. 70 en un 70/30)','number'),F('tarifa','Tarifa fija diaria (MXN)','number'),F('banco','Banco'),F('titular','Titular'),F('clabe','CLABE / tarjeta para transferencias'),F('notas','Notas','textarea')]},
+  vehiculos:{t:'Vehículo',f:[F('alias','Alias interno','text',null,{req:1}),F('duenoId','Dueño','select',opt('duenos',d=>d.nombre),{req:1}),F('marca','Marca'),F('modelo','Modelo'),F('version','Versión'),F('anio','Año','number'),F('colorExt','Color exterior'),F('trans','Transmisión','select',['Automática','Estándar']),F('placas','Placas'),F('vin','Número de serie (VIN)'),F('pax','Capacidad de pasajeros','number'),F('equipo','Equipamiento extra','checks',['CarPlay','Android Auto','Doble A/C','Cámara','GPS','Bluetooth','Sensores','Portaequipaje']),F('estatus','Estatus','select',['Disponible','Rentado','Mantenimiento']),F('aseguradora','Aseguradora'),F('poliza','Número de póliza'),F('segVence','Vencimiento del seguro','date'),F('verVence','Vencimiento de verificación','date'),F('servicio','Próximo servicio','date'),F('plantillaId','Contrato específico (opcional)','select',opt('plantillas',p=>p.nombre),{blank:1})]},
+  inmuebles:{t:'Inmueble',f:[F('nombre','Nombre de la propiedad','text',null,{req:1}),F('direccion','Dirección'),F('propietario','Dueño del inmueble'),F('tel','Teléfono','tel'),F('clabe','Banco / CLABE'),F('comision','% comisión de la agencia','number'),F('codigos','Códigos de acceso'),F('notas','Notas','textarea')]},
+  agencias:{t:'Agencia',f:[F('nombre','Nombre','text',null,{req:1}),F('contacto','Contacto'),F('tel','Teléfono','tel'),F('correo','Correo','email'),F('esquema','Esquema comercial','select',['Comisión','Tarifa neta']),F('pctAuto','% comisión rentas','number'),F('pctTransporte','% comisión transporte','number'),F('pctTour','% comisión tours','number'),F('pctHotel','% comisión hotelería','number'),F('credito','Días de crédito','number'),F('limite','Límite de crédito (MXN)','number'),F('condiciones','Condiciones','textarea')]},
+  gastos:{t:'Gasto / mantenimiento',f:[F('fecha','Fecha','date',null,{req:1}),F('categoria','Categoría','select',['Mantenimiento','Reparación','Deducible','Seguro','Verificación','Limpieza','Combustible','Renta / oficina','Sueldos','Publicidad','Otro']),F('concepto','Concepto','text',null,{req:1}),F('vehiculoId','Vehículo (opcional)','select',opt('vehiculos',vehName),{blank:1}),F('cargo','¿Quién lo absorbe?','select',[['empresa','Empresa'],['dueno','Dueño del vehículo']]),F('monto','Monto','number',null,{req:1}),F('moneda','Moneda','select',MONEDAS),F('tc','Tipo de cambio','number'),F('metodo','Método de pago','select',METODOS)]},
+  pagos:{t:'Movimiento',f:[F('fecha','Fecha','date',null,{req:1}),F('tipo','Tipo','select',[['cobro','Ingreso: cobro de reserva'],['ingreso','Ingreso: otro'],['dueno','Egreso: liquidación a dueño'],['proveedor','Egreso: proveedor tour/hotel'],['chofer','Egreso: chofer'],['agencia','Egreso: comisión a agencia'],['inmueble','Egreso: liquidación de inmueble']]),
+    F('reservaId','Reserva (cobro / proveedor / chofer)','select',opt('reservas',r=>resLabel(r)),{blank:1}),F('duenoId','Dueño','select',opt('duenos',d=>d.nombre),{blank:1}),F('agenciaId','Agencia','select',opt('agencias',a=>a.nombre),{blank:1}),F('inmuebleId','Inmueble','select',opt('inmuebles',i=>i.nombre),{blank:1}),F('concepto','Concepto / referencia'),F('monto','Monto','number',null,{req:1}),F('moneda','Moneda','select',MONEDAS),F('tc','Tipo de cambio','number'),F('metodo','Método','select',METODOS),F('fee','Comisión bancaria % (terminal/link)','number')]},
+  plantillas:{t:'Plantilla de contrato',f:[F('nombre','Nombre de la plantilla','text',null,{req:1}),F('modelo','Aplica a modelos (separados por coma; vacío = general)'),F('titulo','Título del contrato'),F('texto','Cláusulas (línea en blanco entre párrafos; línea que inicia con # = subtítulo)','textarea',null,{rows:16,req:1,help:'Variables: {{cliente}} {{direccion}} {{nacionalidad}} {{identificacion}} {{licencia}} {{licenciaVigencia}} {{telefono}} {{correo}} {{vehiculo}} {{marca}} {{modelo}} {{anio}} {{placas}} {{vin}} {{color}} {{transmision}} {{aseguradora}} {{poliza}} {{inicio}} {{horaInicio}} {{fin}} {{horaFin}} {{dias}} {{lugarEntrega}} {{lugarDevolucion}} {{total}} {{anticipo}} {{saldo}} {{deposito}} {{moneda}} {{empresa}} {{representante}} {{fechaHoy}}'})]}
+};
+const resFields=l=>[...CLIENTE,...RES[l],...PAGO];
+
+/* ================= CÁLCULOS ================= */
+const mxn=(m,r)=>num(m)*((r.moneda||'MXN')==='MXN'?1:num(r.tc)||num(db.cfg.tc[r.moneda])||1);
+const rentDays=r=>Math.max(1,days(r.inicio,r.fin||r.inicio)||0);
+const active=r=>['Confirmado','En Curso','Finalizado'].includes(r.estatus);
+const paidRes=r=>num(r.anticipo)+db.pagos.filter(p=>p.tipo==='cobro'&&p.reservaId===r.id).reduce((s,p)=>s+mxn(p.monto,p)/mxn(1,r),0);
+const balance=r=>r.estatus==='Cancelado'?0:Math.round((num(r.total)-paidRes(r))*100)/100;
+function resLabel(r){const t=r.linea==='auto'||r.linea==='transporte'?(get('vehiculos',r.vehiculoId)||{}).alias:r.linea==='tour'?r.tour:(get('inmuebles',r.inmuebleId)||{}).nombre||r.propiedad;return `${fdate(r.inicio)} · ${r.cliente} · ${t||LINEAS[r.linea]}`}
+/* Desglose económico de una reserva, en MXN */
+function calc(r){
+  const inc=mxn(r.total,r);
+  let dueno=0,prov=0,chofer=0,agencia=0,inmueble=0,otros=0;
+  const s=r.acuerdo;
+  if(r.linea==='auto'&&s){if(s.esquema==='porcentaje')dueno=inc*num(s.pct)/100;if(s.esquema==='fija')dueno=num(s.tarifa)*rentDays(r)}
+  if(r.linea==='transporte'){chofer=num(r.pagoChofer)+num(r.viaticos);dueno=num(r.pagoDueno)}
+  if(r.linea==='tour')prov=mxn(r.costo,r);
+  if(r.linea==='hotel'){otros=num(r.costoLimpieza);
+    if(r.inmuebleId&&r.acuerdoInm)inmueble=Math.max(0,inc-otros)*(1-num(r.acuerdoInm.comision)/100);else prov=mxn(r.costo,r)}
+  if(r.origen==='Agencia Aliada'&&r.agEsquema==='Comisión')agencia=inc*num(r.agPct)/100;
+  return {inc,dueno,prov,chofer,agencia,inmueble,otros,costo:dueno+prov+chofer+agencia+inmueble+otros};
+}
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const inRange=(d,a,b)=>(!a||d>=a)&&(!b||d<=b);
+function ownerStatement(id,a,b){
+  const vs=db.vehiculos.filter(v=>v.duenoId===id).map(v=>v.id);
+  const rs=db.reservas.filter(r=>active(r)&&r.acuerdo&&r.acuerdo.duenoId===id&&inRange(r.inicio,a,b));
+  const gs=db.gastos.filter(g=>g.cargo==='dueno'&&(g.duenoId?g.duenoId===id:vs.includes(g.vehiculoId))&&inRange(g.fecha,a,b));
+  const ps=db.pagos.filter(p=>p.tipo==='dueno'&&p.duenoId===id&&inRange(p.fecha,a,b));
+  const propio=(get('duenos',id)||{}).esquema==='propio';
+  const ingresos=sum(rs,r=>calc(r).inc), parte=propio?ingresos:sum(rs,r=>calc(r).dueno), gastos=sum(gs,g=>mxn(g.monto,g)), pagado=sum(ps,p=>mxn(p.monto,p));
+  return {rs,gs,ps,propio,ingresos,comision:ingresos-parte,parte,gastos,pagado,saldo:parte-gastos-pagado};
+}
+function agencyStatement(id){
+  const rs=db.reservas.filter(r=>r.agenciaId===id&&r.origen==='Agencia Aliada'&&active(r));
+  const cobrar=sum(rs,r=>mxn(balance(r),r)), com=sum(rs,r=>calc(r).agencia), pagado=sum(db.pagos.filter(p=>p.tipo==='agencia'&&p.agenciaId===id),p=>mxn(p.monto,p));
+  return {rs,cobrar,comision:com,pagado,pagar:com-pagado};
+}
+function payables(){
+  const out=[],add=(t,n,v)=>{if(v>0.5)out.push([t,n,v])};
+  db.duenos.filter(d=>d.esquema!=='propio').forEach(d=>add('Dueño de auto',d.nombre,ownerStatement(d.id).saldo));
+  db.agencias.forEach(a=>add('Comisión agencia',a.nombre,agencyStatement(a.id).pagar));
+  db.inmuebles.forEach(i=>add('Dueño de inmueble',i.nombre+(i.propietario?' ('+i.propietario+')':''),sum(db.reservas.filter(r=>active(r)&&r.inmuebleId===i.id),r=>calc(r).inmueble)-sum(db.pagos.filter(p=>p.tipo==='inmueble'&&p.inmuebleId===i.id),p=>mxn(p.monto,p))));
+  db.reservas.filter(active).forEach(r=>{const c=calc(r),paid=t=>sum(db.pagos.filter(p=>p.tipo===t&&p.reservaId===r.id),p=>mxn(p.monto,p));
+    add('Proveedor',(r.proveedor||'Sin nombre')+' · '+resLabel(r),c.prov-paid('proveedor'));add('Chofer',(r.chofer||'Sin asignar')+' · '+resLabel(r),c.chofer-paid('chofer'))});
+  return out;
+}
+const DEMO_CONTRACT=`# AVISO
+Texto de EJEMPLO para probar el sistema. No es un contrato revisado legalmente: sustitúyalo por el contrato de la empresa.
+
+# DECLARACIONES
+Celebran el presente contrato {{empresa}}, representada por {{representante}} (el Arrendador), y {{cliente}}, de nacionalidad {{nacionalidad}}, identificado con {{identificacion}} y licencia {{licencia}} vigente hasta {{licenciaVigencia}}, con domicilio en {{direccion}} (el Arrendatario).
+
+# PRIMERA. OBJETO
+El Arrendador entrega en arrendamiento el vehículo {{marca}} {{modelo}} {{anio}}, color {{color}}, transmisión {{transmision}}, placas {{placas}}, número de serie {{vin}}, asegurado con {{aseguradora}}, póliza {{poliza}}.
+
+# SEGUNDA. VIGENCIA
+Del {{inicio}} a las {{horaInicio}} en {{lugarEntrega}} al {{fin}} a las {{horaFin}} en {{lugarDevolucion}} ({{dias}} día(s)).
+
+# TERCERA. CONTRAPRESTACIÓN
+Total {{total}}, anticipo {{anticipo}}, saldo {{saldo}}. Depósito en garantía: {{deposito}}.
+
+# CUARTA. USO DEL VEHÍCULO
+El Arrendatario conducirá personalmente el vehículo y lo devolverá en las condiciones registradas en el checklist anexo.`;
+/* ================= MODALES ================= */
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';$('#modals').appendChild(m);return m}
+const closeModal=m=>m.remove();
+function confirmBox(msg,yes,label='Sí, eliminar'){
+  const m=modal(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-n>Cancelar</button><button class="btn d" data-y>${esc(label)}</button></div>`);
+  $('[data-n]',m).onclick=()=>closeModal(m);$('[data-y]',m).onclick=()=>{closeModal(m);yes()};
+}
+
+/* ================= FORMULARIOS (crear y editar) ================= */
+const optionsOf=f=>(typeof f.o==='function'?f.o():f.o).map(o=>Array.isArray(o)?o:[o,o]);
+function fieldHTML(f,v){
+  if(f.t==='sec')return `<div class="sec">${esc(f.l)}</div>`;
+  const lab=esc(f.l)+(f.req?' *':''),n=`name="${f.k}"`;
+  if(f.t==='select')return `<label>${lab}<select ${n}>${f.blank||f.req?'<option value="">—</option>':''}${optionsOf(f).map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+  if(f.t==='textarea')return `<label class="full">${lab}<textarea ${n} rows="${f.rows||3}">${esc(v)}</textarea>${f.help?`<small>${esc(f.help)}</small>`:''}</label>`;
+  if(f.t==='checks')return `<div class="full"><label>${lab}</label><div class="checks">${f.o.map(o=>`<label><input type="checkbox" data-chk="${f.k}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> ${esc(o)}</label>`).join('')}</div></div>`;
+  if(f.t==='files')return `<div class="full"><label>${lab}<input type="file" accept="image/*" multiple data-file="${f.k}"></label><div class="thumbs" data-thumbs="${f.k}"></div></div>`;
+  return `<label>${lab}<input ${n} type="${f.t}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}"></label>`;
+}
+function defaults(col,linea){
+  const d={moneda:'MXN',tc:1,fecha:today(),estatus:col==='reservas'?'Cotizado':'Disponible'};
+  if(col==='duenos')Object.assign(d,{color:'#ea580c',esquema:'porcentaje',pct:70});
+  if(col==='reservas')Object.assign(d,{linea,inicio:today(),origen:'Cliente directo'});
+  if(col==='plantillas')d.titulo='CONTRATO DE ARRENDAMIENTO DE VEHÍCULO';
+  if(col==='pagos'){d.tipo='cobro';d.fee=0}
+  return d;
+}
+function form(col,id,linea,preset){
+  const old=id?get(col,id):null, rec={...(old||{...defaults(col,linea),...preset})};
+  const isRes=col==='reservas', fields=isRes?resFields(rec.linea):SCHEMA[col].f;
+  const title=(old?'Editar ':'Crear ')+(isRes?LINEAS[rec.linea]:SCHEMA[col].t);
+  const m=modal(`<h2>${esc(title)}</h2><form class="form" novalidate>${fields.map(f=>fieldHTML(f,rec[f.k])).join('')}<div class="full acts"><button class="btn p" type="submit">Guardar</button><button class="btn" type="button" data-x>Cancelar</button></div></form>`);
+  const fm=$('form',m), el=k=>fm.elements[k], files={};
+  fields.filter(f=>f.t==='files').forEach(f=>{files[f.k]=[...(rec[f.k]||[])];drawThumbs(f.k)});
+  function drawThumbs(k){const box=$(`[data-thumbs="${k}"]`,m);box.innerHTML=files[k].map((fid,i)=>`<figure><img src="${esc(Files.get(fid))}" alt=""><button type="button" data-rm="${i}" aria-label="Quitar">✕</button></figure>`).join('');
+    $$('[data-rm]',box).forEach(b=>b.onclick=()=>{files[k].splice(+b.dataset.rm,1);drawThumbs(k)})}
+  $$('[data-file]',m).forEach(inp=>inp.onchange=async()=>{for(const file of inp.files){try{files[inp.dataset.file].push(Files.put(await shrink(file)))}catch(e){toast('No se pudo leer la imagen')}}inp.value='';drawThumbs(inp.dataset.file)});
+  $('[data-x]',m).onclick=()=>closeModal(m);
+  fm.onchange=e=>{const n=e.target.name;
+    if(n==='moneda'&&el('tc'))el('tc').value=db.cfg.tc[e.target.value]||1;
+    if(isRes&&(n==='agenciaId'||n==='origen')){const a=get('agencias',el('agenciaId').value);if(a){el('origen').value='Agencia Aliada';el('agEsquema').value=a.esquema;el('agPct').value=num(a['pct'+{auto:'Auto',transporte:'Transporte',tour:'Tour',hotel:'Hotel'}[rec.linea]])}}
+    if(n==='inmuebleId'){const i=get('inmuebles',e.target.value);if(i&&!el('codigos').value)el('codigos').value=i.codigos||''}
+    if(n==='metodo'&&el('fee'))el('fee').value=e.target.value==='Terminal / Link'?db.cfg.comisionTerminal:0;
+  };
+  fm.onsubmit=e=>{
+    e.preventDefault();
+    const out={...rec,id:rec.id||uid()};
+    for(const f of fields){
+      if(f.t==='sec')continue;
+      if(f.t==='checks')out[f.k]=$$(`[data-chk="${f.k}"]:checked`,m).map(c=>c.value);
+      else if(f.t==='files')out[f.k]=files[f.k];
+      else out[f.k]=el(f.k).value.trim();
+      if(f.req&&!out[f.k]){toast('Falta: '+f.l);el(f.k).focus();return}
+    }
+    const finish=()=>{if(upsert(col,out)){closeModal(m);toast('Guardado');render()}};
+    const err=validate(col,out,old);
+    if(err){if(err.ask)confirmBox(err.ask,finish,'Guardar de todos modos');else toast(err.msg);return}
+    finish();
+  };
+}
+function validate(col,o,old){
+  if(col==='duenos'&&db.duenos.some(d=>d.id!==o.id&&d.color.toLowerCase()===o.color.toLowerCase()))return {msg:'Ese color ya lo usa otro dueño. Elige uno distinto.'};
+  if(col==='pagos'){
+    const need={cobro:'reservaId',proveedor:'reservaId',chofer:'reservaId',dueno:'duenoId',agencia:'agenciaId',inmueble:'inmuebleId'}[o.tipo];
+    if(need&&!o[need])return {msg:'Selecciona '+{reservaId:'la reserva',duenoId:'el dueño',agenciaId:'la agencia',inmuebleId:'el inmueble'}[need]};
+  }
+  if(col==='gastos'){
+    if(o.cargo==='dueno'&&!o.vehiculoId)return {msg:'Para cargarlo al dueño elige el vehículo'};
+    const v=get('vehiculos',o.vehiculoId);
+    if(!old||old.vehiculoId!==o.vehiculoId)o.duenoId=v?v.duenoId:'';
+  }
+  if(col!=='reservas')return null;
+  if(o.fin&&o.fin<o.inicio)return {msg:'La fecha final es anterior a la inicial'};
+  if(o.origen==='Agencia Aliada'&&!o.agenciaId)return {msg:'Selecciona la agencia aliada'};
+  if(o.origen!=='Agencia Aliada')o.agenciaId='';
+  /* Se congela el acuerdo vigente para que cambios futuros no alteren el historial */
+  const v=get('vehiculos',o.vehiculoId);
+  if(v&&(!old||old.vehiculoId!==o.vehiculoId||!o.acuerdo)){const d=get('duenos',v.duenoId)||{};o.acuerdo={duenoId:d.id,esquema:d.esquema,pct:d.pct,tarifa:d.tarifa}}
+  if(!v)delete o.acuerdo;
+  const inm=get('inmuebles',o.inmuebleId);
+  if(inm&&(!old||old.inmuebleId!==o.inmuebleId||!o.acuerdoInm))o.acuerdoInm={comision:inm.comision};
+  if(!inm)delete o.acuerdoInm;
+  const warns=[];
+  if(o.estatus!=='Cancelado'){
+    const end=x=>x.fin||x.inicio;
+    const clash=(k)=>db.reservas.find(x=>x.id!==o.id&&x[k]&&x[k]===o[k]&&x.estatus!=='Cancelado'&&o.inicio<=end(x)&&end(o)>=x.inicio&&!(o.inicio===end(x)||end(o)===x.inicio));
+    const c=o.vehiculoId&&clash('vehiculoId'), h=o.inmuebleId&&clash('inmuebleId');
+    if(c)warns.push('El vehículo ya está ocupado: '+resLabel(c));
+    if(h)warns.push('El inmueble ya está ocupado: '+resLabel(h));
+    if(o.linea==='auto'&&o.licVence&&o.licVence<(o.fin||o.inicio))warns.push('La licencia del cliente vence antes de terminar la renta');
+    if(v&&v.segVence&&v.segVence<(o.fin||o.inicio))warns.push('La póliza de seguro vence antes de terminar el servicio');
+    if(v&&v.estatus==='Mantenimiento')warns.push('El vehículo está marcado en mantenimiento');
+  }
+  return warns.length?{ask:warns.join('. ')+'.'}:null;
+}
+
+/* ================= ELIMINAR ================= */
+const REFS={duenos:[['vehiculos','duenoId'],['pagos','duenoId'],['gastos','duenoId']],vehiculos:[['reservas','vehiculoId'],['gastos','vehiculoId']],inmuebles:[['reservas','inmuebleId'],['pagos','inmuebleId']],agencias:[['reservas','agenciaId'],['pagos','agenciaId']],reservas:[['pagos','reservaId']]};
+function remove(col,id){
+  const used=(REFS[col]||[]).find(([c,k])=>db[c].some(x=>x[k]===id));
+  if(used)return toast('No se puede eliminar: tiene registros ligados en '+{vehiculos:'Flotilla',reservas:'Reservas',pagos:'Finanzas',gastos:'Gastos'}[used[0]]+(col==='reservas'?'. Puedes marcarla como Cancelado.':''));
+  confirmBox('¿Eliminar definitivamente este registro? Esta acción no se puede deshacer.',()=>{db[col]=db[col].filter(x=>x.id!==id);save();toast('Eliminado');render()});
+}
+
+/* ================= VER DETALLE / IMPRIMIR ================= */
+function valueText(f,v){
+  if(f.t==='select'){const o=optionsOf(f).find(o=>o[0]===v);return o?o[1]:''}
+  if(f.t==='checks')return (v||[]).join(', ');
+  if(f.t==='date')return v?fdate(v):'';
+  return v??'';
+}
+function detailRows(col,r){
+  const fields=col==='reservas'?resFields(r.linea):SCHEMA[col].f;
+  return fields.filter(f=>f.t!=='sec'&&f.t!=='files').map(f=>[f.l,valueText(f,r[f.k])]).filter(x=>x[1]!=='');
+}
+const table=(head,rows)=>`<table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${head.length}">Sin movimientos</td></tr>`}</tbody></table>`;
+function ownerBlocks(id,a,b){
+  const s=ownerStatement(id,a,b),al=vid=>(get('vehiculos',vid)||{}).alias||'—';
+  return [
+   `<h4>Estado de cuenta ${a||b?`(${fdate(a)} – ${fdate(b)})`:'(histórico)'}</h4>`,
+   table(['Concepto','MXN'],[['Ingresos generados por sus unidades',money(s.ingresos)],['Comisión de la empresa',money(-s.comision)],[s.propio?'Ingreso propio':'Parte del dueño',money(s.parte)],['Gastos imputables',money(-s.gastos)],['Liquidado',money(-s.pagado)],[s.propio?'Resultado neto':'SALDO NETO A LIQUIDAR',money(s.saldo)]]),
+   '<h4>Rentas</h4>',table(['Fecha','Unidad','Cliente','Ingreso','Parte'],s.rs.map(r=>[fdate(r.inicio),al(r.vehiculoId),r.cliente,money(calc(r).inc),money(s.propio?calc(r).inc:calc(r).dueno)])),
+   '<h4>Gastos</h4>',table(['Fecha','Unidad','Concepto','Monto'],s.gs.map(g=>[fdate(g.fecha),al(g.vehiculoId),g.concepto,money(mxn(g.monto,g))])),
+   '<h4>Liquidaciones pagadas</h4>',table(['Fecha','Referencia','Monto'],s.ps.map(p=>[fdate(p.fecha),p.concepto||p.metodo,money(mxn(p.monto,p))]))];
+}
+function agencyBlocks(id){
+  const s=agencyStatement(id);
+  return ['<h4>Estado de cuenta</h4>',table(['Concepto','MXN'],[['Nos deben (saldo por cobrar)',money(s.cobrar)],['Comisiones generadas',money(s.comision)],['Comisiones pagadas',money(s.pagado)],['Comisión que les debemos',money(s.pagar)]]),
+   table(['Fecha','Servicio','Cliente','Total','Saldo','Comisión'],s.rs.map(r=>[fdate(r.inicio),LINEAS[r.linea],r.cliente,money(r.total,r.moneda),money(balance(r),r.moneda),money(calc(r).agencia)]))];
+}
+function detail(col,id){
+  const r=get(col,id);if(!r)return;
+  const rows=detailRows(col,r);
+  if(col==='reservas')rows.push(['Saldo pendiente',money(balance(r),r.moneda)]);
+  const extra=col==='duenos'?`<h3>Periodo</h3><div class="bar"><input type="date" class="grow" data-a aria-label="Desde"><input type="date" class="grow" data-b aria-label="Hasta"></div><div class="scroll" data-st></div>`:col==='agencias'?`<div class="scroll">${agencyBlocks(id).join('')}</div>`:'';
+  const fileIds=['fotoINE','fotoLic','fotosDanos'].flatMap(k=>r[k]||[]);
+  const m=modal(`<h2>${esc(col==='reservas'?resLabel(r):r.nombre||r.alias||r.concepto||fdate(r.fecha))}</h2><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="thumbs">${fileIds.map(f=>`<img src="${esc(Files.get(f))}" alt="">`).join('')}</div>${extra}
+   <div class="acts"><button class="btn p" data-pr>Imprimir</button><button class="btn" data-ed>Editar</button>${r.tel?`<a class="btn" target="_blank" rel="noopener" href="${waLink(r.tel)}">WhatsApp</a>`:''}${col==='reservas'&&r.linea==='auto'?'<button class="btn" data-co>Generar contrato</button>':''}<button class="btn" data-x>Cerrar</button></div>`);
+  let a='',b='';
+  if(col==='duenos'){const draw=()=>$('[data-st]',m).innerHTML=ownerBlocks(id,a,b).join('');draw();$('[data-a]',m).onchange=e=>{a=e.target.value;draw()};$('[data-b]',m).onchange=e=>{b=e.target.value;draw()}}
+  $('[data-x]',m).onclick=()=>closeModal(m);
+  $('[data-ed]',m).onclick=()=>{closeModal(m);form(col,id)};
+  if($('[data-co]',m))$('[data-co]',m).onclick=()=>{closeModal(m);contract(id)};
+  $('[data-pr]',m).onclick=()=>{
+    const blocks=[`<h1>${esc(db.cfg.empresa)}</h1>`,`<h4>${esc(col==='reservas'?'Comprobante de reserva · '+LINEAS[r.linea]:SCHEMA[col].t)}</h4>`,table(['Campo','Dato'],rows)];
+    if(col==='duenos')blocks.push(...ownerBlocks(id,a,b));
+    if(col==='agencias')blocks.push(...agencyBlocks(id));
+    closeModal(m);printDoc(blocks,'');
+  };
+}
+const waLink=t=>{let d=String(t).replace(/\D/g,'');if(d.length===10)d='52'+d;return 'https://wa.me/'+d};
+
+/* ================= PAGINADOR CARTA ================= */
+/* Reparte bloques en hojas y coloca paginación y firma en CADA una (no depende del navegador) */
+function printDoc(blocks,signature,isContract){
+  const P=$('#print');
+  P.innerHTML='<div class="ptool"><button class="btn p" data-go>Imprimir / Guardar PDF</button><button class="btn" data-x>Cerrar</button></div>';
+  P.classList.add('show');
+  $('[data-go]',P).onclick=()=>window.print();
+  $('[data-x]',P).onclick=()=>{P.classList.remove('show');P.innerHTML=''};
+  let body;const sheets=[];
+  const newPage=()=>{const s=document.createElement('section');s.className='sheet';s.innerHTML='<div class="body"></div><div class="pfoot"></div>';P.appendChild(s);sheets.push(s);body=s.firstChild};
+  const over=()=>body.scrollHeight>body.clientHeight+1;
+  const node=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content.firstElementChild};
+  newPage();
+  const queue=blocks.map(node).filter(Boolean);
+  while(queue.length){
+    const n=queue.shift();
+    if(n.dataset.newpage&&body.children.length)newPage();
+    body.appendChild(n);
+    if(!over())continue;
+    if(n.tagName==='P'){ /* párrafo largo: se corta por palabras */
+      const words=n.textContent.split(/(\s+)/);let lo=0,hi=words.length;
+      while(lo<hi){const mid=(lo+hi+1)>>1;n.textContent=words.slice(0,mid).join('');over()?hi=mid-1:lo=mid}
+      if(lo>1){n.textContent=words.slice(0,lo).join('');const rest=n.cloneNode();rest.textContent=words.slice(lo).join('').trim();if(rest.textContent)queue.unshift(rest);newPage();continue}
+      n.textContent=words.join('');
+    }
+    if(n.tagName==='TABLE'&&n.tBodies[0].rows.length>1){ /* tabla larga: se corta por filas */
+      const rest=n.cloneNode(true);rest.tBodies[0].innerHTML='';const tb=n.tBodies[0];
+      while(over()&&tb.rows.length>0)rest.tBodies[0].prepend(tb.rows[tb.rows.length-1]);
+      if(tb.rows.length){queue.unshift(rest);newPage();continue}
+      tb.append(...rest.tBodies[0].rows);
+    }
+    if(body.children.length>1){n.remove();const prev=body.lastElementChild;const keep=prev&&prev.tagName==='H4'&&body.children.length>1;if(keep)prev.remove();newPage();queue.unshift(...(keep?[prev,n]:[n]))}
+  }
+  sheets.forEach((s,i)=>{
+    $('.pfoot',s).textContent=`Página ${i+1} de ${sheets.length}`;
+    if(isContract)s.insertAdjacentHTML('beforeend',`<div class="psign"><div class="i">${signature?`<img src="${esc(signature)}" alt="Firma">`:''}</div>Firma de conformidad del Arrendatario</div>`);
+  });
+  const z=Math.min(1,(innerWidth-12)/816);sheets.forEach(s=>s.style.zoom=z);
+}
+
+/* ================= CONTRATOS Y FIRMA ================= */
+function templateFor(v){
+  return get('plantillas',v.plantillaId)
+   ||db.plantillas.find(p=>(p.modelo||'').split(',').some(m=>m.trim()&&String(v.modelo).toLowerCase().includes(m.trim().toLowerCase())))
+   ||db.plantillas.find(p=>!(p.modelo||'').trim());
+}
+function contractData(r){
+  const v=get('vehiculos',r.vehiculoId),p=v&&templateFor(v);
+  if(!v||!p)return null;
+  const c=db.cfg,vars={cliente:r.cliente,direccion:r.dircliente,nacionalidad:r.nacionalidad,identificacion:r.ident,licencia:r.licencia,licenciaVigencia:r.licVence&&fdate(r.licVence),telefono:r.tel,correo:r.correo,
+    vehiculo:vehName(v),marca:v.marca,modelo:(v.modelo||'')+' '+(v.version||''),anio:v.anio,placas:v.placas,vin:v.vin,color:v.colorExt,transmision:v.trans,aseguradora:v.aseguradora,poliza:v.poliza,
+    inicio:fdate(r.inicio),horaInicio:r.horaIni,fin:fdate(r.fin),horaFin:r.horaFin,dias:rentDays(r),lugarEntrega:r.lugarEntrega,lugarDevolucion:r.lugarDev,
+    total:money(r.total,r.moneda),anticipo:money(r.anticipo,r.moneda),saldo:money(num(r.total)-num(r.anticipo),r.moneda),deposito:money(r.deposito),moneda:r.moneda,empresa:c.razon||c.empresa,representante:c.representante,fechaHoy:'§F§'};
+  const missing=new Set();
+  const fill=t=>String(t||'').replace(/\{\{(\w+)\}\}/g,(_,k)=>{if(vars[k]===undefined||vars[k]===''){missing.add(k);return '________'}return vars[k]});
+  const clauses=p.texto.split(/\n\s*\n/).flatMap(par=>{const lines=par.trim().split('\n'),out=[];
+    if(lines[0]&&lines[0].startsWith('#'))out.push(`<h4>${esc(fill(lines.shift().replace(/^#+\s*/,'')))}</h4>`);
+    if(lines.length)out.push(`<p>${esc(fill(lines.join('\n')))}</p>`);return out});
+  const summary=table(['Dato','Detalle'],[['Arrendatario',r.cliente],['Identificación / Licencia',[r.ident,r.licencia].filter(Boolean).join(' / ')+(r.licVence?' (vence '+fdate(r.licVence)+')':'')],['Domicilio',r.dircliente||''],['Vehículo',`${v.marca||''} ${v.modelo||''} ${v.version||''} ${v.anio||''} · ${v.colorExt||''} · ${v.trans||''}`],['Placas / VIN',[v.placas,v.vin].filter(Boolean).join(' / ')],['Seguro',[v.aseguradora,v.poliza].filter(Boolean).join(' · ')],['Periodo',`${fdate(r.inicio)} ${r.horaIni||''} – ${fdate(r.fin)} ${r.horaFin||''}`],['Total / Anticipo / Saldo',`${vars.total} / ${vars.anticipo} / ${vars.saldo}`],['Depósito',vars.deposito]]);
+  const head=[`<h1>${esc(p.titulo||'CONTRATO DE ARRENDAMIENTO')}</h1>`,summary,...clauses];
+  const imgs=(ids,t)=>(ids||[]).flatMap(id=>[`<h4>${t}</h4>`,`<img class="anx" src="${esc(Files.get(id))}" alt="${t}">`]);
+  const annex=['<h1 data-newpage="1">ANEXO</h1>','<h4>Checklist de entrega y daños</h4>',table(['Punto','Marcado'],DANOS.map(d=>[d,(r.checklist||[]).includes(d)?'✔':'—'])),`<p>Observaciones: ${esc(r.obsDanos||'Ninguna')}</p>`,...imgs(r.fotoINE,'INE / Pasaporte'),...imgs(r.fotoLic,'Licencia de conducir'),...imgs(r.fotosDanos,'Estado del vehículo')];
+  /* La huella liga la firma al contenido exacto que el cliente firmó */
+  const huella=hash([...head,...annex.slice(0,4),r.fotoINE,r.fotoLic,r.fotosDanos,r.tel].join('|'));
+  const dia=r.firma&&r.firma.huella===huella&&r.firma.dia||today(); /* {{fechaHoy}} queda fija al firmar */
+  return {p,head:head.map(h=>h.replaceAll('§F§',fdate(dia))),annex,huella,dia,missing:[...missing]};
+}
+function contract(id){
+  const r=get('reservas',id),d=contractData(r);
+  if(!d)return toast('Asigna un vehículo y crea al menos una plantilla general');
+  const valid=r.firma&&r.firma.huella===d.huella;
+  const m=modal(`<h2>Contrato</h2><p>Plantilla: <b>${esc(d.p.nombre)}</b></p>
+   ${d.missing.length?`<p class="tag warn">Datos vacíos: ${esc(d.missing.join(', '))}</p>`:''}
+   ${r.firma&&!valid?'<p class="tag bad">El contrato cambió después de firmarse: se requiere firmar de nuevo.</p>':''}
+   ${valid?`<p class="tag ok">Firmado el ${esc(r.firma.fecha)}</p>`:''}
+   <div class="acts"><button class="btn" data-pv>Ver contrato ${valid?'firmado / PDF':'antes de firmar'}</button></div>
+   <h3>Firma del arrendatario</h3><canvas class="sig"></canvas>
+   <div class="acts"><button class="btn p" data-ok>Guardar firma</button><button class="btn" data-cl>Limpiar</button>${valid?'<button class="btn" data-png>Descargar PNG</button>':''}<button class="btn" data-x>Cerrar</button></div>`);
+  const pad=signPad($('canvas',m));
+  $('[data-cl]',m).onclick=pad.clear;$('[data-x]',m).onclick=()=>closeModal(m);
+  $('[data-ok]',m).onclick=()=>{if(pad.empty())return toast('Firma primero en el recuadro');
+    r.firma={id:Files.put(pad.png()),huella:d.huella,dia:d.dia,fecha:new Date().toLocaleString('es-MX')};upsert('reservas',r);closeModal(m);toast('Firma guardada');contract(id)};
+  if($('[data-png]',m))$('[data-png]',m).onclick=()=>download(Files.get(r.firma.id),'firma.png');
+  $('[data-pv]',m).onclick=()=>{closeModal(m);
+    const sig=valid?Files.get(r.firma.id):'',c=db.cfg;
+    const close=`<div class="signs"><div>${sig?`<img src="${esc(sig)}" alt="">`:''}El Arrendatario<br>${esc(r.cliente)}</div><div>${c.firmaEmpresa?`<img src="${esc(Files.get(c.firmaEmpresa))}" alt="">`:''}El Arrendador<br>${esc(c.representante||c.empresa)}</div></div>`;
+    printDoc([...d.head,close,...d.annex],sig,true)};
+}
+function signPad(cv){
+  const x=cv.getContext('2d');let down=false,used=false;
+  cv.width=600;cv.height=200;cv.style.height='auto';cv.style.aspectRatio='3';
+  x.lineWidth=3;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0b1f4d';
+  const at=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+  cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};
+  cv.onpointermove=e=>{if(down){x.lineTo(...at(e));x.stroke();used=true}};
+  cv.onpointerup=cv.onpointercancel=()=>down=false;
+  return {clear(){x.clearRect(0,0,cv.width,cv.height);used=false},empty:()=>!used,png:()=>cv.toDataURL('image/png')};
+}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+/* ================= VISTAS ================= */
+const TABS=[['cal','Calendario'],['reservas','Reservas'],['flotilla','Flotilla'],['duenos','Dueños'],['transporte','Transporte'],['tour','Tours'],['hotel','Hotelería'],['agencias','Agencias'],['contratos','Contratos'],['finanzas','Finanzas'],['ajustes','Ajustes']];
+let tab='cal',query='',month=today().slice(0,7),hidden=new Set(),unlocked=false,from=today().slice(0,8)+'01',to='',stFilter='';
+const actions=(col,id,extra='')=>`<div class="acts"><button class="btn s" data-act="view" data-col="${col}" data-id="${esc(id)}">Ver / Imprimir</button><button class="btn s" data-act="edit" data-col="${col}" data-id="${esc(id)}">Editar</button><button class="btn s d" data-act="del" data-col="${col}" data-id="${esc(id)}">Eliminar</button>${extra}</div>`;
+const newBtn=(col,label,linea='')=>`<button class="btn p" data-act="new" data-col="${col}" data-linea="${linea}">+ ${label}</button>`;
+const card=(title,body,c,acts)=>`<article class="card" style="--c:${color(c)}"><b class="t">${title}</b><div class="m">${body}</div>${acts}</article>`;
+const match=o=>!query||JSON.stringify(o).toLowerCase().includes(query.toLowerCase());
+const grid=a=>a.length?`<div class="cards">${a.join('')}</div>`:'<p class="m">Aún no hay registros.</p>';
+const search=()=>`<input class="grow" id="q" type="search" placeholder="Buscar…" value="${esc(query)}">`;
+const ownerOf=v=>(v&&get('duenos',v.duenoId))||{nombre:'Sin dueño',color:'#94a3b8'};
+const ownTag=d=>`<span class="tag own" style="--c:${color(d.color)}">${esc(d.nombre)}</span>`;
+const dueTag=(label,date)=>{if(!date)return '';const n=days(today(),date);return n<0?`<span class="tag bad">${label} vencido ${fdate(date)}</span>`:n<=30?`<span class="tag warn">${label} en ${n} día(s)</span>`:''};
+const alerts=v=>dueTag('Seguro',v.segVence)+dueTag('Verificación',v.verVence)+dueTag('Servicio',v.servicio);
+
+function resCard(r){
+  const v=get('vehiculos',r.vehiculoId),d=v?ownerOf(v):null,c=calc(r),bal=balance(r);
+  const info={auto:v?vehName(v):'Sin vehículo',transporte:`${r.servicio||''}: ${r.lugarEntrega||'?'} → ${r.lugarDev||'?'} ${r.vuelo?'· Vuelo '+(r.aerolinea||'')+' '+r.vuelo:''} · ${num(r.pax)} pax${v?' · '+v.alias:''}${r.chofer?' · Chofer '+r.chofer:''}`,
+    tour:`${r.tour||''} · ${r.proveedor||''} · ${num(r.adultos)} adultos, ${num(r.menores)} menores${r.codigo?' · Conf. '+r.codigo:''}`,
+    hotel:`${(get('inmuebles',r.inmuebleId)||{}).nombre||r.propiedad||''} · ${rentDays(r)} noche(s) · Limpieza: ${r.limpieza||''}${c.inmueble?' · Liquidar al dueño '+money(c.inmueble):''}`}[r.linea];
+  const extra=(r.tel?`<a class="btn s" target="_blank" rel="noopener" href="${waLink(r.tel)}">WhatsApp</a>`:'')+(r.linea==='auto'?`<button class="btn s p" data-act="contract" data-id="${esc(r.id)}">Generar contrato</button>`:'')+(bal>0?`<button class="btn s" data-act="pay" data-id="${esc(r.id)}">Registrar cobro</button>`:'');
+  return card(esc(r.cliente),`${fdate(r.inicio)}${r.fin&&r.fin!==r.inicio?' – '+fdate(r.fin):''} ${esc(r.horaIni||'')}<br>${esc(info)}<br>Total ${money(r.total,r.moneda)} · Saldo <b>${money(bal,r.moneda)}</b><br><span class="tag">${esc(LINEAS[r.linea])}</span><span class="tag ${r.estatus==='Cancelado'?'bad':r.estatus==='Cotizado'?'warn':'ok'}">${esc(r.estatus)}</span>${d?ownTag(d):''}`,d?d.color:'#cbd5e1',actions('reservas',r.id,extra));
+}
+function resView(linea){
+  const list=db.reservas.filter(r=>(!linea||r.linea===linea)&&(!stFilter||r.estatus===stFilter)&&match([r,resLabel(r)])).sort((a,b)=>b.inicio.localeCompare(a.inicio));
+  const btns=(linea?[linea]:Object.keys(LINEAS)).map(l=>newBtn('reservas',LINEAS[l],l)).join('');
+  return `<div class="bar">${btns}</div><div class="bar">${search()}<select id="st" style="width:auto"><option value="">Todos los estatus</option>${ESTATUS.map(s=>`<option ${s===stFilter?'selected':''}>${s}</option>`).join('')}</select></div>${grid(list.map(resCard))}`;
+}
+function calendar(){
+  const [y,m]=month.split('-').map(Number),n=new Date(y,m,0).getDate(),W=38,first=month+'-01',last=month+'-'+String(n).padStart(2,'0');
+  const vs=db.vehiculos.filter(v=>!hidden.has(v.duenoId));
+  const warn=db.vehiculos.filter(v=>alerts(v));
+  const rows=vs.map(v=>{
+    const d=ownerOf(v),ends=[];
+    const evs=db.reservas.filter(r=>r.vehiculoId===v.id&&r.estatus!=='Cancelado'&&r.inicio<=last&&(r.fin||r.inicio)>=first).sort((a,b)=>a.inicio.localeCompare(b.inicio)).map(r=>{
+      const s=r.inicio<first?1:+r.inicio.slice(8),e=(r.fin||r.inicio)>last?n:+(r.fin||r.inicio).slice(8);
+      let lane=ends.findIndex(x=>x<s);if(lane<0)lane=ends.length;ends[lane]=e;
+      const label=`${v.alias} · ${v.modelo||''} ${v.anio||''}`;
+      return `<button class="ev ${r.estatus==='Cotizado'?'cot':''}" style="left:${(s-1)*W+1}px;width:${(e-s+1)*W-2}px;top:${lane*40+3}px;background:${color(d.color)}" data-act="view" data-col="reservas" data-id="${esc(r.id)}" title="${esc(label+' · '+r.cliente+' · '+r.estatus)}">${esc(label)}<br>${esc(r.cliente)}</button>`}).join('');
+    return `<div class="cr"><div class="cn" style="--c:${color(d.color)}"><b>${esc(v.alias)}</b><br>${esc(v.modelo||'')}</div><div class="ct" style="width:${n*W}px;height:${Math.max(1,ends.length)*40+4}px">${evs}</div></div>`}).join('');
+  return `<div class="bar"><button class="btn" data-act="month" data-d="-1" aria-label="Mes anterior">‹</button><input type="month" id="month" value="${month}" style="width:auto"><button class="btn" data-act="month" data-d="1" aria-label="Mes siguiente">›</button>${newBtn('reservas','Renta','auto')}</div>
+  <div class="legend">${db.duenos.map(d=>`<button class="${hidden.has(d.id)?'off':''}" style="--c:${color(d.color)}" data-act="legend" data-id="${esc(d.id)}">${esc(d.nombre)}</button>`).join('')}</div>
+  ${vs.length?`<div class="scroll"><div class="cal"><div class="cr"><div class="cn">Unidad</div>${Array.from({length:n},(_,i)=>{const s=month+'-'+String(i+1).padStart(2,'0');return `<div class="cd ${s===today()?'today':''}">${'DLMMJVS'[new Date(y,m-1,i+1).getDay()]}<br>${i+1}</div>`}).join('')}</div>${rows}</div></div><p class="m"><small>Barra punteada = cotizado. Toca una barra para ver el detalle.</small></p>`:'<p>Da de alta un vehículo en <b>Flotilla</b> para ver el calendario.</p>'}
+  ${warn.length?`<h3>Alertas de flotilla</h3>${grid(warn.map(v=>card(esc(v.alias),alerts(v),ownerOf(v).color,actions('vehiculos',v.id))))}`:''}`;
+}
+function listExpenses(){
+  return `<h3>Mantenimientos y gastos</h3><div class="bar">${newBtn('gastos','Gasto / mantenimiento')}</div>${grid(db.gastos.filter(match).sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(g=>{const v=get('vehiculos',g.vehiculoId);return card(esc(g.concepto),`${fdate(g.fecha)} · ${esc(g.categoria)} · ${money(g.monto,g.moneda)}<br>${esc(v?v.alias:'General')} · Absorbe: ${g.cargo==='dueno'?'Dueño':'Empresa'}`,v?ownerOf(v).color:'',actions('gastos',g.id))}))}`;
+}
+const VIEWS={
+  cal:calendar,
+  reservas:()=>resView(''),
+  transporte:()=>resView('transporte'),
+  tour:()=>resView('tour'),
+  hotel:()=>resView('hotel')+`<h3>Inmuebles administrados</h3><div class="bar">${newBtn('inmuebles','Inmueble')}</div>${grid(db.inmuebles.filter(match).map(i=>{const due=sum(db.reservas.filter(r=>active(r)&&r.inmuebleId===i.id),r=>calc(r).inmueble)-sum(db.pagos.filter(p=>p.tipo==='inmueble'&&p.inmuebleId===i.id),p=>mxn(p.monto,p));return card(esc(i.nombre),`${esc(i.propietario||'')} · Comisión ${num(i.comision)}%<br>Por liquidar <b>${money(due)}</b>`,'',actions('inmuebles',i.id))}))}`,
+  flotilla:()=>`<div class="bar">${newBtn('vehiculos','Vehículo')}${search()}</div>${grid(db.vehiculos.filter(v=>match([v,ownerOf(v).nombre])).map(v=>{const d=ownerOf(v);return card(esc(v.alias),`${esc([v.marca,v.modelo,v.version,v.anio].filter(Boolean).join(' '))}<br>${esc([v.colorExt,v.trans,v.placas,num(v.pax)?v.pax+' pax':''].filter(Boolean).join(' · '))}<br>${(v.equipo||[]).map(e=>`<span class="tag">${esc(e)}</span>`).join('')}<br>${ownTag(d)}<span class="tag ${v.estatus==='Disponible'?'ok':'warn'}">${esc(v.estatus)}</span>${alerts(v)}`,d.color,actions('vehiculos',v.id))}))}${listExpenses()}`,
+  duenos:()=>`<div class="bar">${newBtn('duenos','Dueño')}${search()}</div>${grid(db.duenos.filter(match).map(d=>{const s=ownerStatement(d.id);return card(ownTag(d),`${db.vehiculos.filter(v=>v.duenoId===d.id).length} unidad(es) · ${d.esquema==='porcentaje'?num(d.pct)+'/'+(100-num(d.pct)):d.esquema==='fija'?money(d.tarifa)+' por día':'Propio'}<br>Ingresos ${money(s.ingresos)} · Gastos ${money(s.gastos)}<br>${s.propio?'Resultado':'Saldo por liquidar'} <b>${money(s.saldo)}</b>`,d.color,actions('duenos',d.id))}))}`,
+  agencias:()=>`<div class="bar">${newBtn('agencias','Agencia')}${search()}</div>${grid(db.agencias.filter(match).map(a=>{const s=agencyStatement(a.id);return card(esc(a.nombre),`${esc(a.contacto||'')} · ${esc(a.esquema)} · Crédito ${num(a.credito)} días<br>Nos deben <b>${money(s.cobrar)}</b> · Les debemos <b>${money(s.pagar)}</b>${num(a.limite)&&s.cobrar>num(a.limite)?'<br><span class="tag bad">Excede límite de crédito</span>':''}`,'',actions('agencias',a.id))}))}`,
+  contratos:()=>`<p class="m">Cada vehículo usa: su contrato específico (si lo tiene) → la plantilla cuyo modelo coincida → la plantilla general.</p><div class="bar">${newBtn('plantillas','Plantilla')}</div>${grid(db.plantillas.map(p=>card(esc(p.nombre),`${p.modelo?'Modelos: '+esc(p.modelo):'General'}<br>Usada por: ${esc(db.vehiculos.filter(v=>(templateFor(v)||{}).id===p.id).map(v=>v.alias).join(', ')||'ningún vehículo')}`,'',actions('plantillas',p.id))))}`,
+  finanzas, ajustes
+};
+
+function finanzas(){
+  if(!unlocked)return `<h2>Finanzas protegidas</h2><form id="pinf" style="max-width:300px"><p>${db.cfg.pin?'Escribe tu PIN':'Crea un PIN de 4 a 8 dígitos'}</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN"><div class="acts"><button class="btn p">${db.cfg.pin?'Entrar':'Crear PIN'}</button></div></form>`;
+  const rs=db.reservas.filter(r=>active(r)&&inRange(r.inicio,from,to)), gs=db.gastos.filter(g=>g.cargo!=='dueno'&&inRange(g.fecha,from,to)), ps=db.pagos.filter(p=>inRange(p.fecha,from,to));
+  const fees=sum(ps,p=>mxn(p.monto,p)*num(p.fee)/100)+sum(rs,r=>r.metodo==='Terminal / Link'?mxn(r.anticipo,r)*num(db.cfg.comisionTerminal)/100:0);
+  const inc=sum(rs,r=>calc(r).inc), direct=sum(rs,r=>calc(r).costo), opex=sum(gs,g=>mxn(g.monto,g))+fees, otros=sum(ps.filter(p=>p.tipo==='ingreso'),p=>mxn(p.monto,p));
+  const cobrar=db.reservas.filter(r=>active(r)&&balance(r)>0), pay=payables();
+  const k=(a,b)=>`<div class="kpi"><span>${a}</span><strong>${money(b)}</strong></div>`;
+  /* flujo real por método y moneda */
+  const flow={},add=(met,mon,v,out)=>{const key=met+'|'+mon;flow[key]=flow[key]||[0,0];flow[key][out?1:0]+=num(v)};
+  rs.concat(db.reservas.filter(r=>!active(r)&&inRange(r.inicio,from,to))).forEach(r=>num(r.anticipo)&&add(r.metodo,r.moneda,r.anticipo));
+  ps.forEach(p=>add(p.metodo,p.moneda,p.monto,!['cobro','ingreso'].includes(p.tipo)));
+  db.gastos.filter(g=>inRange(g.fecha,from,to)).forEach(g=>add(g.metodo,g.moneda,g.monto,true));
+  const tbl=(h,r)=>`<div class="scroll">${table(h,r)}</div>`;
+  return `<div class="bar"><label class="grow">Desde<input type="date" id="from" value="${from}"></label><label class="grow">Hasta<input type="date" id="to" value="${to}"></label><button class="btn" data-act="lock">Bloquear</button></div>
+  <div class="kpis">${k('Ingreso bruto',inc+otros)}${k('Costos directos',direct)}${k('Gastos operativos y comisiones bancarias',opex)}${k('Ganancia neta real',inc+otros-direct-opex)}</div>
+  <p class="m"><small>Cuenta reservas Confirmadas, En Curso y Finalizadas por su fecha de inicio. Cifras en MXN.</small></p>
+  <h3>Ganancia por unidad de negocio</h3>${tbl(['Unidad','Ingreso','Costo directo','Margen'],Object.entries(LINEAS).map(([l,n])=>{const x=rs.filter(r=>r.linea===l),i=sum(x,r=>calc(r).inc),c=sum(x,r=>calc(r).costo);return [n,money(i),money(c),money(i-c)]}))}
+  <h3>Flujo por método y moneda</h3>${tbl(['Método','Moneda','Entradas','Salidas'],Object.entries(flow).map(([key,[i,o]])=>{const [a,b]=key.split('|');return [a,b,money(i,b),money(o,b)]}))}
+  <h3>Cuentas por cobrar (todas las fechas)</h3>${tbl(['Cliente / servicio','Quién debe','Saldo MXN'],cobrar.map(r=>[resLabel(r),r.agenciaId?(get('agencias',r.agenciaId)||{}).nombre:r.cliente,money(mxn(balance(r),r))]))}
+  <h3>Cuentas por pagar (todas las fechas)</h3>${tbl(['Tipo','Beneficiario','Saldo MXN'],pay.map(p=>[p[0],p[1],money(p[2])]))}
+  <h3>Movimientos</h3><div class="bar">${newBtn('pagos','Ingreso / egreso')}</div>${grid(ps.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(p=>card(`${['cobro','ingreso'].includes(p.tipo)?'⬆':'⬇'} ${money(p.monto,p.moneda)}`,`${fdate(p.fecha)} · ${esc(p.metodo)}<br>${esc(p.concepto||valueText(SCHEMA.pagos.f[1],p.tipo))}`,'',actions('pagos',p.id))))}
+  ${listExpenses()}`;
+}
+function ajustes(){
+  const c=db.cfg,i=(k,l,v=c[k],t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(v)}" ${t==='number'?'step="any"':''}></label>`;
+  return `<h2>Empresa y tipos de cambio</h2><form id="cfg" class="form">${i('empresa','Nombre comercial')}${i('razon','Razón social')}${i('rfc','RFC')}${i('domicilio','Domicilio')}${i('telefono','Teléfono')}${i('representante','Representante que firma')}
+  ${['USD','EUR','CRC'].map(m=>i('tc_'+m,'MXN por 1 '+m+' (actualízalo)',c.tc[m],'number')).join('')}${i('comisionTerminal','Comisión terminal / link %',c.comisionTerminal,'number')}
+  <div class="full acts"><button class="btn p">Guardar ajustes</button><button class="btn" type="button" data-act="sigco">${c.firmaEmpresa?'Cambiar':'Capturar'} firma de la empresa</button></div></form>
+  <h3>Respaldo</h3><div class="acts"><button class="btn p" data-act="export">Exportar JSON</button><label class="btn">Importar JSON<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn" data-act="demo">Cargar datos de ejemplo</button></div>
+  <p class="m">El respaldo incluye fotos y firmas con datos personales: guárdalo en un lugar privado.</p>
+  <h3>Nube (Firebase, plan gratuito)</h3><p class="m">${esc(Cloud.status)}</p>
+  <form id="fb" class="form"><label class="full">Configuración web del proyecto (JSON)<textarea name="conf" rows="4" placeholder='{"apiKey":"…","authDomain":"…","projectId":"…","appId":"…"}'>${esc(localStorage.getItem('cro_fb')||'')}</textarea></label><label>Correo<input name="email" type="email"></label><label>Contraseña<input name="pass" type="password"></label><div class="full acts"><button class="btn p">Conectar</button><button class="btn" type="button" data-act="push">Subir</button><button class="btn" type="button" data-act="pull">Descargar</button></div></form>
+  <details><summary>Reglas de seguridad de Firestore (obligatorias)</summary><pre style="overflow:auto">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /empresas/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre></details>`;
+}
+function render(){
+  $('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?'on':''}" data-tab="${k}">${l}</button>`).join('');
+  const x=$('.scroll')?.scrollLeft||0;
+  $('#main').innerHTML=VIEWS[tab]();
+  if($('.scroll'))$('.scroll').scrollLeft=tab==='cal'&&!x&&month===today().slice(0,7)?Math.max(0,(+today().slice(8)-2)*38):x;
+}
+
+/* ================= RESPALDO Y EJEMPLOS ================= */
+function exportJSON(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({app:'cro',version:1,fecha:new Date().toISOString(),data:{...db,cfg:{...db.cfg,pin:''}},files:Files.mem})],{type:'application/json'}));
+  download(url,`respaldo-rentas-${today()}.json`);setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function importJSON(file){
+  try{const j=JSON.parse(await file.text());
+    if(j.app!=='cro'||!j.data||COLS.some(c=>!Array.isArray(j.data[c])||j.data[c].some(r=>!/^[\w-]+$/.test(r.id))))throw 0;
+    confirmBox('Importar reemplazará TODOS los datos actuales por los del respaldo.',()=>{
+      for(const [id,d] of Object.entries(j.files||{}))if(/^data:image\//.test(d))Files.put(d,id);
+      const pin=db.cfg.pin;db=normalize(j.data);db.cfg.pin=pin;save();toast('Respaldo importado');render()},'Reemplazar');
+  }catch(e){toast('Archivo de respaldo no válido')}
+}
+function demo(){
+  confirmBox('Se agregarán registros ficticios para probar. Puedes eliminarlos después.',()=>{
+    const d=(n)=>ymd(new Date(Date.now()+n*864e5));
+    const push=(c,o)=>{if(!get(c,o.id))db[c].push(o)};
+    push('duenos',{id:'beto',nombre:'Beto',color:'#ea580c',esquema:'porcentaje',pct:70,tel:'9980000000'});
+    push('vehiculos',{id:'v1',alias:'Ertiga Blanca #1',duenoId:'beto',marca:'Suzuki',modelo:'Ertiga',version:'GLX',anio:2024,colorExt:'Blanco',trans:'Automática',placas:'DEMO-001',vin:'DEMO000000001',pax:7,equipo:['CarPlay','Doble A/C'],estatus:'Disponible',segVence:d(20)});
+    push('vehiculos',{id:'v2',alias:'Versa Gris',duenoId:'empresa',marca:'Nissan',modelo:'Versa',anio:2023,colorExt:'Gris',trans:'Estándar',placas:'DEMO-002',pax:5,equipo:[],estatus:'Disponible'});
+    push('agencias',{id:'ag1',nombre:'Agencia Demo',esquema:'Comisión',pctAuto:10,pctTour:15,credito:15});
+    const base={moneda:'MXN',tc:1,metodo:'Transferencia',origen:'Cliente directo',estatus:'Confirmado',linea:'auto',checklist:[]};
+    push('reservas',{...base,id:'r1',cliente:'Cliente Ejemplo',vehiculoId:'v1',acuerdo:{duenoId:'beto',esquema:'porcentaje',pct:70},inicio:d(0),fin:d(4),total:4800,anticipo:1500});
+    push('reservas',{...base,id:'r2',cliente:'Jane Sample',vehiculoId:'v2',acuerdo:{duenoId:'empresa',esquema:'propio'},inicio:d(2),fin:d(5),moneda:'USD',tc:db.cfg.tc.USD,total:210,anticipo:50,estatus:'Cotizado'});
+    push('reservas',{...base,id:'r3',linea:'tour',cliente:'Familia Demo',tour:'Chichén Itzá',proveedor:'Proveedor Demo',inicio:d(1),total:3600,costo:2600,anticipo:3600,adultos:2,menores:1,origen:'Agencia Aliada',agenciaId:'ag1',agEsquema:'Comisión',agPct:15});
+    push('gastos',{id:'g1',fecha:d(0),categoria:'Mantenimiento',concepto:'Cambio de aceite (ejemplo)',vehiculoId:'v1',duenoId:'beto',cargo:'dueno',monto:900,moneda:'MXN',tc:1,metodo:'Efectivo MXN'});
+    save();render();toast('Datos de ejemplo cargados');
+  },'Cargar');
+}
+function companySign(){
+  const m=modal('<h2>Firma de la empresa</h2><canvas class="sig"></canvas><div class="acts"><button class="btn p" data-ok>Guardar firma</button><button class="btn" data-cl>Limpiar</button><button class="btn" data-x>Cancelar</button></div>');
+  const p=signPad($('canvas',m));$('[data-cl]',m).onclick=p.clear;$('[data-x]',m).onclick=()=>closeModal(m);
+  $('[data-ok]',m).onclick=()=>{if(p.empty())return toast('Firma primero');db.cfg.firmaEmpresa=Files.put(p.png());save();closeModal(m);render()};
+}
+
+/* ================= EVENTOS ================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;query='';stFilter='';if(tab!=='finanzas')unlocked=false;render();scrollTo(0,0);return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,col,id,linea,d}=b.dataset;
+  ({new:()=>form(col,null,linea),edit:()=>form(col,id),del:()=>remove(col,id),view:()=>detail(col,id),contract:()=>contract(id),
+    pay:()=>{const r=get('reservas',id);form('pagos',null,'',{tipo:'cobro',reservaId:id,monto:balance(r),moneda:r.moneda,tc:r.tc||1,metodo:'Efectivo MXN'})},
+    month:()=>{const [y,m]=month.split('-').map(Number);month=ymd(new Date(y,m-1+Number(d),1)).slice(0,7);render()},
+    legend:()=>{hidden.has(id)?hidden.delete(id):hidden.add(id);render()},
+    lock:()=>{unlocked=false;render()},export:exportJSON,demo,sigco:companySign,
+    push:()=>Cloud.fs?confirmBox('Se reemplazará el contenido de la nube con los datos de este dispositivo.',()=>Cloud.push().catch(e=>toast(e.message)),'Subir'):toast('Primero conecta'),
+    pull:()=>Cloud.fs?confirmBox('Se reemplazarán los datos de este dispositivo con los de la nube.',()=>Cloud.pull().then(()=>{render();toast('Descargado')}).catch(e=>toast(e.message)),'Descargar'):toast('Primero conecta')
+  })[act]?.();
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();try{q.setSelectionRange(p,p)}catch(x){}}});
+document.addEventListener('change',e=>{const {id,value}=e.target;
+  if(id==='month'&&value){month=value;render()}
+  if(id==='st'){stFilter=value;render()}
+  if(id==='from'){from=value;render()}
+  if(id==='to'){to=value;render()}
+  if(id==='imp'&&e.target.files[0])importJSON(e.target.files[0]);
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;
+  if(f.id==='pinf'){e.preventDefault();const p=$('#pin').value;
+    if(!db.cfg.pin){if(!/^\d{4,8}$/.test(p))return toast('El PIN debe tener de 4 a 8 dígitos');db.cfg.pin=hash(p);save();unlocked=true}
+    else if(hash(p)===db.cfg.pin)unlocked=true;else return toast('PIN incorrecto');
+    render()}
+  if(f.id==='cfg'){e.preventDefault();for(const el of f.elements){if(!el.name)continue;el.name.startsWith('tc_')?db.cfg.tc[el.name.slice(3)]=num(el.value):db.cfg[el.name]=el.value}
+    save();toast('Ajustes guardados');if(!$('#newpin'))render()}
+  if(f.id==='fb'){e.preventDefault();let conf;try{conf=JSON.parse(f.elements.conf.value)}catch(x){return toast('La configuración no es JSON válido')}
+    localStorage.setItem('cro_fb',f.elements.conf.value);toast('Conectando…');
+    Cloud.connect(conf,f.elements.email.value,f.elements.pass.value).then(()=>{render();toast('Conectado. Elige Subir o Descargar.')}).catch(x=>toast('No se pudo conectar: '+x.message))}
+  if(f.id==='pinchange'){e.preventDefault();const a=f.elements.old.value,n=f.elements.nw.value;
+    if(db.cfg.pin&&hash(a)!==db.cfg.pin)return toast('PIN actual incorrecto');
+    if(!/^\d{4,8}$/.test(n))return toast('El PIN debe tener de 4 a 8 dígitos');
+    db.cfg.pin=hash(n);save();f.reset();toast('PIN actualizado')}
+});
+/* cambio de PIN dentro de Ajustes */
+const baseAjustes=VIEWS.ajustes;
+VIEWS.ajustes=()=>baseAjustes()+`<h3>PIN de Finanzas</h3><form id="pinchange" class="form"><label>PIN actual<input name="old" type="password" inputmode="numeric" autocomplete="off"></label><label>PIN nuevo<input name="nw" type="password" inputmode="numeric" autocomplete="off"></label><div class="full acts"><button class="btn p">Cambiar PIN</button></div></form>`;
+
+/* ================= PWA ================= */
+(function(){
+  const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+  x.fillStyle='#1f2a37';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.font='bold 190px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('RO',256,266);
+  const icon=c.toDataURL('image/png'),base=location.href.split('#')[0];
+  const man={name:'Control de Rentas y Operaciones',short_name:'Rentas y Ops',display:'standalone',background_color:'#f5f4f1',theme_color:'#1f2a37',start_url:base,icons:[{src:icon,sizes:'512x512',type:'image/png'}]};
+  for(const [rel,href] of [['manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man))],['apple-touch-icon',icon],['icon',icon]]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+
+Files.init().then(()=>{db=loadDB();save();render()});
+</script>
+</body>
+</html>
